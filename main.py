@@ -10,10 +10,12 @@ shortlist of coined candidates. Each candidate is scored on four axes
 as a final boss, not a mid-tier enemy), and freshness (a coined word,
 not a blend of the usual shadow/dark/void/king parts).
 
-Marrowtide wins: marrow gives it bone and visceral menace, tide gives
-it unstoppable scale — a coined compound with a heavy two-beat spoken
-cadence (MAR-row-TIDE) that is easy to remember and belongs to no
-existing franchise. Python 3, no dependencies, deterministic.
+Freshness and menace/scale carry the most weight: those are what set a
+final-boss name apart from a generic fantasy blend. Marrowtide wins:
+marrow gives it bone and visceral menace, tide gives it unstoppable
+scale — a coined compound with a heavy two-beat spoken cadence
+(MAR-row-TIDE) that is easy to remember and belongs to no existing
+franchise. Python 3, no dependencies, deterministic.
 """
 
 import os
@@ -25,23 +27,23 @@ CANDIDATES = [
     ("Vexmaw", 6, 6, 7, 6),
     ("Threnody", 8, 6, 6, 7),
     ("Ossuary", 7, 7, 7, 6),
-    ("Duskmaw", 6, 5, 6, 4),
+    ("Bonechoir", 7, 8, 7, 8),
 ]
 
-WEIGHTS = (1.0, 1.0, 1.0, 1.0)
+# Freshness and menace/scale weigh double: they decide a final boss.
+WEIGHTS = (1.0, 1.0, 2.0, 2.0)
 
 
 def score(candidate):
     """Weighted sum of the four axes; higher is better."""
-    _, spoken, memorable, menace, fresh = candidate
-    axes = (spoken, memorable, menace, fresh)
+    axes = candidate[1:]
     return sum(w * a for w, a in zip(WEIGHTS, axes))
 
 
 def pick_name():
-    """Pick the highest-scoring candidate; ties break alphabetically."""
-    best = max(CANDIDATES, key=lambda c: (score(c), tuple(-ord(ch) for ch in c[0])))
-    return best[0]
+    """Highest score wins; ties break alphabetically for determinism."""
+    ranked = sorted(CANDIDATES, key=lambda c: (-score(c), c[0]))
+    return ranked[0][0]
 
 
 def main():
